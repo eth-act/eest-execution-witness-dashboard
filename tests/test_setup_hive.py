@@ -340,7 +340,7 @@ class SetupHiveTests(unittest.TestCase):
         self.setup_hive(EL_CLIENTS="erigon-rest")
         self.assertEqual((self.checkout / ERIGON_DOCKERFILE).read_text(), first)
         self.assertNotIn("golang:1.25.7", first)
-        self.assertEqual(first.count("FROM golang:1.26.8-trixie as builder"), 1)
+        self.assertEqual(first.count("FROM golang:1.27-trixie as builder"), 1)
         self.assertEqual(first.count("# eest-dashboard:"), 1)
 
     def test_deselecting_erigon_removes_patch(self):
@@ -349,7 +349,7 @@ class SetupHiveTests(unittest.TestCase):
         self.assertEqual((self.checkout / ERIGON_DOCKERFILE).read_text(), ERIGON_UPSTREAM)
 
     def test_erigon_patch_skipped_once_upstream_is_fixed(self):
-        fixed = ERIGON_UPSTREAM.replace("golang:1.25.7", "golang:1.26.8")
+        fixed = ERIGON_UPSTREAM.replace("golang:1.25.7", "golang:1.27")
         (self.remote / ERIGON_DOCKERFILE).write_text(fixed)
         self.commit()
         result = self.setup_hive(EL_CLIENTS="erigon-rest")
