@@ -85,7 +85,6 @@
       "hive_parallelism": 8,
       "github": "erigontech/erigon",
       "ref": "main",
-      "managed_patch": "erigon-go",
       "transport": "rest-ssz"
     }
   }

@@ -71,18 +71,6 @@ RUN apt-get update && apt-get install -y bash curl jq \\
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 '''
 
-ERIGON_DOCKERFILE = "clients/erigon/Dockerfile.git"
-# Relevant structure of Hive 46fb6f4d's Erigon Dockerfile.
-ERIGON_UPSTREAM = '''### Build Erigon From Git:
-
-## Builder stage: Compiles erigon from a git repository
-FROM golang:1.25.7-trixie as builder
-
-ARG github=erigontech/erigon
-ARG tag=main
-ARG GOPROXY
-'''
-
 NETHERMIND_DOCKERFILE = "clients/nethermind/Dockerfile.git"
 # Relevant structure of Hive befb5c9e's Nethermind Dockerfile.
 NETHERMIND_UPSTREAM = '''### Build Nethermind From Git:
@@ -125,18 +113,17 @@ class SetupHiveTests(unittest.TestCase):
         source.parent.mkdir(parents=True)
         source.write_text(UPSTREAM)
         (source.parent / "nimbus.sh").write_text(LAUNCHER)
-        other = self.remote / "clients/ethrex/Dockerfile.git"
-        other.parent.mkdir(parents=True)
-        other.write_text("FROM scratch\n")
+        # Clients that build from Hive's Dockerfile as it is.
+        for client in ("ethrex", "erigon"):
+            other = self.remote / f"clients/{client}/Dockerfile.git"
+            other.parent.mkdir(parents=True)
+            other.write_text("FROM scratch\n")
         nethermind = self.remote / NETHERMIND_DOCKERFILE
         nethermind.parent.mkdir(parents=True)
         nethermind.write_text(NETHERMIND_UPSTREAM)
         reth = self.remote / RETH_DOCKERFILE
         reth.parent.mkdir(parents=True)
         reth.write_text(RETH_UPSTREAM)
-        erigon = self.remote / ERIGON_DOCKERFILE
-        erigon.parent.mkdir(parents=True)
-        erigon.write_text(ERIGON_UPSTREAM)
         self.commit()
         bin_dir = self.root / "bin"
         bin_dir.mkdir()
@@ -217,7 +204,7 @@ class SetupHiveTests(unittest.TestCase):
         for descriptor, client, github, changed in (
             ("reth-rest", "reth", "paradigmxyz/reth", f"M {RETH_DOCKERFILE}"),
             ("nethermind-rest", "nethermind", "NethermindEth/nethermind", f"M {NETHERMIND_DOCKERFILE}"),
-            ("erigon-rest", "erigon", "erigontech/erigon", f"M {ERIGON_DOCKERFILE}"),
+            ("erigon-rest", "erigon", "erigontech/erigon", ""),
         ):
             with self.subTest(descriptor=descriptor):
                 self.setup_hive(EL_CLIENTS=descriptor)
@@ -332,41 +319,6 @@ class SetupHiveTests(unittest.TestCase):
                 )
                 self.assertIn(error, result.stderr)
                 self.assertEqual(self.git(self.checkout, "status", "--porcelain", "clients"), "")
-
-
-    def test_erigon_patch_bumps_go_once(self):
-        self.setup_hive(EL_CLIENTS="erigon-rest")
-        first = (self.checkout / ERIGON_DOCKERFILE).read_text()
-        self.setup_hive(EL_CLIENTS="erigon-rest")
-        self.assertEqual((self.checkout / ERIGON_DOCKERFILE).read_text(), first)
-        self.assertNotIn("golang:1.25.7", first)
-        self.assertEqual(first.count("FROM golang:1.27-trixie as builder"), 1)
-        self.assertEqual(first.count("# eest-dashboard:"), 1)
-
-    def test_deselecting_erigon_removes_patch(self):
-        self.setup_hive(EL_CLIENTS="erigon-rest")
-        self.setup_hive(EL_CLIENTS="nethermind-rest")
-        self.assertEqual((self.checkout / ERIGON_DOCKERFILE).read_text(), ERIGON_UPSTREAM)
-
-    def test_erigon_patch_skipped_once_upstream_is_fixed(self):
-        fixed = ERIGON_UPSTREAM.replace("golang:1.25.7", "golang:1.27")
-        (self.remote / ERIGON_DOCKERFILE).write_text(fixed)
-        self.commit()
-        result = self.setup_hive(EL_CLIENTS="erigon-rest")
-        self.assertIn("skipping managed Erigon Go patch", result.stdout)
-        self.assertEqual((self.checkout / ERIGON_DOCKERFILE).read_text(), fixed)
-
-    def test_erigon_patch_fails_on_changed_upstream_structure(self):
-        (self.remote / ERIGON_DOCKERFILE).write_text(
-            ERIGON_UPSTREAM.replace("## Builder stage", "## Build stage")
-        )
-        self.commit()
-        result = self.setup_hive(success=False, EL_CLIENTS="erigon-rest")
-        self.assertIn("managed Erigon Go patch does not apply", result.stderr)
-        self.assertEqual(
-            (self.checkout / ERIGON_DOCKERFILE).read_text(),
-            (self.remote / ERIGON_DOCKERFILE).read_text(),
-        )
 
     def test_nethermind_patch_bumps_dotnet_once(self):
         self.setup_hive(EL_CLIENTS="nethermind,nethermind-rest")
