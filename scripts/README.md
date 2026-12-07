@@ -97,10 +97,10 @@ Dockerfile stops using `reth-revm/portable`, setup logs that it's skipping the
 patch, and we can delete it.
 
 `erigon-go` applies `patches/hive-erigon-go.patch`. Erigon `main` requires Go
-1.26.8, but Hive's `clients/erigon/Dockerfile.git` still builds with
+1.27, but Hive's `clients/erigon/Dockerfile.git` still builds with
 `golang:1.25.7-trixie`, which sets `GOTOOLCHAIN=local`, so Erigon's Makefile
-stops with `minimum required Golang version is 1.26`. The patch moves the
-builder to `golang:1.26.8-trixie`, as
+stops with `minimum required Golang version is 1.27`. The patch moves the
+builder to `golang:1.27-trixie`, as
 [ethereum/hive#1645](https://github.com/ethereum/hive/pull/1645) does upstream.
 Once Hive's Dockerfile stops using Go 1.25.7, setup logs that it's skipping the
 patch, and we can delete it.
