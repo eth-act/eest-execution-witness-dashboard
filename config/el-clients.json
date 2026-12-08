@@ -46,6 +46,16 @@
       "managed_patch": "nethermind-dotnet",
       "transport": "json-rpc-rlp"
     },
+    "reth": {
+      "hive_client": "reth",
+      "dockerfile": "git",
+      "nametag": "rlp-engineapi",
+      "hive_parallelism": 8,
+      "github": "paradigmxyz/reth",
+      "ref": "main",
+      "managed_patch": "reth-portable-feature",
+      "transport": "json-rpc-rlp"
+    },
     "nimbus-el-rest": {
       "hive_client": "nimbus-el",
       "dockerfile": "git",

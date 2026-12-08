@@ -225,9 +225,9 @@ class SetupHiveTests(unittest.TestCase):
         self.assertIn("tag: 'my-branch'", clients)
 
     def test_reth_patch_swaps_portable_feature_once(self):
-        self.setup_hive(EL_CLIENTS="reth-rest")
+        self.setup_hive(EL_CLIENTS="reth,reth-rest")
         first = (self.checkout / RETH_DOCKERFILE).read_text()
-        self.setup_hive(EL_CLIENTS="reth-rest")
+        self.setup_hive(EL_CLIENTS="reth,reth-rest")
         self.assertEqual((self.checkout / RETH_DOCKERFILE).read_text(), first)
         self.assertNotIn("reth-revm/portable", first)
         self.assertEqual(first.count(",portable,"), 1)

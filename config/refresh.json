@@ -5,6 +5,7 @@
     "nimbus-el",
     "nethermind",
     "besu",
+    "reth",
     "nimbus-el-rest",
     "reth-rest",
     "nethermind-rest",

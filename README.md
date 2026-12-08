@@ -35,7 +35,7 @@ ZKEVM_BENCHMARK_WORKLOAD_REF=v0.20.2
 ZKEVM_WORKLOAD_RUNS=ethrex:zisk,reth:zisk
 ZKEVM_RAYON_THREADS=10
 
-EL_CLIENTS=go-ethereum,ethrex,nethermind,nimbus-el,besu
+EL_CLIENTS=go-ethereum,ethrex,nethermind,nimbus-el,besu,reth
 EL_CLIENT_CONFIG=config/el-clients.json
 EL_GUEST_CONFIG=config/el-guests.json
 EL_CLIENT_OVERRIDES_JSON={}
@@ -59,6 +59,7 @@ Scripts write checkouts and outputs to git-ignored directories:
 | `nethermind` | `NethermindEth/nethermind` | `master` |
 | `nimbus-el` | `status-im/nimbus-eth1` | `master` |
 | `besu` | `besu-eth/besu` | `main` |
+| `reth` | `paradigmxyz/reth` | `main` |
 
 These use REST+SSZ and run `consume engine-witness --ssz`. The refresh selects
 them, and local runs opt in:
@@ -70,11 +71,9 @@ them, and local runs opt in:
 | `nethermind-rest` | `NethermindEth/nethermind` | `master` | `nethermind_rest-ssz` |
 | `erigon-rest` | `erigontech/erigon` | `main` | `erigon_rest-ssz` |
 
-The REST results have their own client name, so Nimbus and Nethermind can run
-both transports in the same site. Reth's JSON-RPC witness method is still an
-open pull request, paradigmxyz/reth#27083, so Reth only runs over REST+SSZ.
-The REST consumer ships in `tests-zkevm@v21.0.1` and later; older refs lack
-`--ssz`.
+The REST results have their own client name, so Nimbus, Reth, and Nethermind
+can run both transports in the same site. The REST consumer ships in
+`tests-zkevm@v21.0.1` and later; older refs lack `--ssz`.
 
 Descriptors track each client's default branch, so every refresh tests current
 code and shows fixes and regressions as they land. Releases wouldn't work for
