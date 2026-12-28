@@ -34,7 +34,7 @@ _setup_hive_patch_dir="$_setup_hive_script_dir/../patches"
 # come first.
 _setup_hive_patch_table='nimbus-rest|hive-nimbus-rest.patch|Nimbus REST|nimbus-el|rest-ssz|||
 reth-portable-feature|hive-reth-portable-feature.patch|reth portable|reth||clients/reth/Dockerfile.git|absent|reth-revm/portable
-nethermind-dotnet|hive-nethermind-dotnet.patch|Nethermind .NET|nethermind||clients/nethermind/Dockerfile.git|absent|FROM mcr.microsoft.com/dotnet/sdk:10.'
+nethermind-dotnet|hive-nethermind-dotnet.patch|Nethermind .NET|nethermind||clients/nethermind/Dockerfile.git|absent|FROM mcr.microsoft.com/dotnet/sdk:11.0.100-'
 
 _setup_hive_usage() {
   printf '%s\n' \

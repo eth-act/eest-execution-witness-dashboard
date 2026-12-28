@@ -72,11 +72,11 @@ RUN apt-get update && apt-get install -y bash curl jq \\
 '''
 
 NETHERMIND_DOCKERFILE = "clients/nethermind/Dockerfile.git"
-# Relevant structure of Hive befb5c9e's Nethermind Dockerfile.
+# Relevant structure of Hive 28abc34d's Nethermind Dockerfile.
 NETHERMIND_UPSTREAM = '''### Build Nethermind From Git:
 
 ## Builder stage: Compiles nethermind from a git repository
-FROM mcr.microsoft.com/dotnet/sdk:10.0.300-resolute@sha256:8b3c86c1a43c4d084c20be348dfa8821508003cf5caf02146d30de76256d1dab AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute@sha256:65f3c7c6a25a239ab3e6719f2896147e7b68242ff2d8818dd70498bde6ef8bea AS build
 
 ARG github=nethermindeth/nethermind
 ARG tag=master
@@ -87,7 +87,7 @@ RUN echo "Cloning: $github - $tag" && \\
     dotnet build -c release
 
 ## Final stage: Sets up the environment for running nethermind
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.8-resolute@sha256:cceead03c842a491858079ca3046bd9fb598bec0ac14732cb8558c7b32a57c9a
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute@sha256:bc0d6653979efba491ab3d6f589d691f96c309c3c3ef81325efa6978e7b7f242
 
 ARG flatdb_disabled=""
 ENV HIVE_FLATDB_DISABLED=${flatdb_disabled}
@@ -325,10 +325,10 @@ class SetupHiveTests(unittest.TestCase):
         first = (self.checkout / NETHERMIND_DOCKERFILE).read_text()
         self.setup_hive(EL_CLIENTS="nethermind,nethermind-rest")
         self.assertEqual((self.checkout / NETHERMIND_DOCKERFILE).read_text(), first)
-        self.assertNotIn("dotnet/sdk:10.", first)
-        self.assertNotIn("dotnet/aspnet:10.", first)
-        self.assertEqual(first.count("FROM mcr.microsoft.com/dotnet/sdk:11.0.100-resolute@"), 1)
-        self.assertEqual(first.count("FROM mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute@"), 1)
+        self.assertNotIn("dotnet/sdk:11.0.100-", first)
+        self.assertNotIn("dotnet/aspnet:11.0.0-", first)
+        self.assertEqual(first.count("FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS build"), 1)
+        self.assertEqual(first.count("FROM mcr.microsoft.com/dotnet/aspnet:11.0-resolute"), 1)
         self.assertEqual(first.count("# eest-dashboard:"), 1)
 
     def test_deselecting_nethermind_removes_patch(self):
@@ -340,8 +340,12 @@ class SetupHiveTests(unittest.TestCase):
 
     def test_nethermind_patch_skipped_once_upstream_is_fixed(self):
         fixed = NETHERMIND_UPSTREAM.replace(
-            "dotnet/sdk:10.0.300", "dotnet/sdk:11.0.100"
-        ).replace("dotnet/aspnet:10.0.8", "dotnet/aspnet:11.0.0")
+            "dotnet/sdk:11.0.100-resolute@sha256:65f3c7c6a25a239ab3e6719f2896147e7b68242ff2d8818dd70498bde6ef8bea",
+            "dotnet/sdk:11.0-resolute",
+        ).replace(
+            "dotnet/aspnet:11.0.0-resolute@sha256:bc0d6653979efba491ab3d6f589d691f96c309c3c3ef81325efa6978e7b7f242",
+            "dotnet/aspnet:11.0-resolute",
+        )
         (self.remote / NETHERMIND_DOCKERFILE).write_text(fixed)
         self.commit()
         result = self.setup_hive(EL_CLIENTS="nethermind-rest")

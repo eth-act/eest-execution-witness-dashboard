@@ -97,13 +97,13 @@ Dockerfile stops using `reth-revm/portable`, setup logs that it's skipping the
 patch, and we can delete it.
 
 `nethermind-dotnet` applies `patches/hive-nethermind-dotnet.patch`. Nethermind
-`master` moved to .NET 11 in
-[NethermindEth/nethermind#14147](https://github.com/NethermindEth/nethermind/pull/14147),
-but Hive's `clients/nethermind/Dockerfile.git` still builds with the .NET 10
-SDK image, so `dotnet build` stops with `A compatible .NET SDK was not found`.
-The patch moves the builder and runtime images to the .NET 11 ones Nethermind's
-own Dockerfile uses. Once Hive's Dockerfile stops using the .NET 10 SDK, setup
-logs that it's skipping the patch, and we can delete it.
+`master` requires .NET SDK 11.0.101 or later since
+[NethermindEth/nethermind#17187](https://github.com/NethermindEth/nethermind/pull/17187),
+but Hive's `clients/nethermind/Dockerfile.git` pins `sdk:11.0.100-resolute`, so
+`dotnet build` stops with `A compatible .NET SDK was not found`. The patch
+switches the builder and runtime images to the floating `11.0-resolute` tags.
+Once Hive's Dockerfile stops using `sdk:11.0.100-`, setup logs that it's
+skipping the patch, and we can delete it.
 
 ## zkEVM workload
 
