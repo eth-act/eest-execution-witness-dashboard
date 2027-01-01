@@ -124,7 +124,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           # This repo has no uv.lock and EEST isn't checked out yet, so
           # setup-uv's cache key never changes and the cache only grows.

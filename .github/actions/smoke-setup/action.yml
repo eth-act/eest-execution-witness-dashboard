@@ -25,7 +25,7 @@ runs:
       with:
         go-version: stable
         cache: false
-    - uses: astral-sh/setup-uv@v10.4.0
+    - uses: astral-sh/setup-uv@v10.4.2
     - name: Set uv cache directory
       shell: bash
       run: printf 'UV_CACHE_DIR=%s/uv-cache\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
